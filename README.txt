@@ -1,5 +1,5 @@
-BIO-AI-2026 paper bundle
-1. Download llncs.cls (Springer LNCS template) and put it in this folder (Overleaf: upload it).
-2. Compile bioai_paper.tex with pdfLaTeX, two passes.
-3. Search the .tex for \todo and fix every red item before submitting.
-Figures were generated from the merged results files (36 runs, 3 seeds per configuration).
+BIO-AI-2026 Revised Paper Bundle (BioAi-2026_Paper_014_Revised)
+1. Download llncs.cls (Springer LNCS template) and place it in this directory (or upload to Overleaf).
+2. Compile bioai_paper.tex with pdfLaTeX (two passes); \graphicspath includes figures/.
+3. Figures and tables correspond to the archived logs in results/phase1_resnet18_orig,
+   results/phase1_resnet18_hard, results/phase1_resnet50_orig, and results/phase1_camo_erased.
