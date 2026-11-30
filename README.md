@@ -1,18 +1,37 @@
-# SpectralGate-Net (v3.0)
+# SpectralGate-Net
+
+[![Release v3.0](https://img.shields.io/badge/release-v3.0%20Bio--AI%20(Revised)-blue)](https://github.com/atulsingh369/SpectralGate-Net/releases/tag/v3.0)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 Code, thermal crossover simulations, real RGB–thermal validation, and experiment logs for two studies on RGB–Thermal camouflaged object segmentation:
 
-1. **Bio-AI Conclave 2026 (Revised)**  
+1. **Bio-AI Conclave 2026 (Revised — [v3.0](https://github.com/atulsingh369/SpectralGate-Net/releases/tag/v3.0))**  
    *Mitigating Modality Over-Reliance at Thermal Crossover: A Controlled RGB–T Study for Camouflaged Animal Segmentation*  
-   Diagnoses why standard RGB–T concatenation drops below RGB-only when target thermal contrast vanishes ($\delta = 0\,$K), tests robustness under a perturbed thermal simulator and ResNet-50 backbone, evaluates zero-thermal probing, proves negative results for global scalar reliability gates (unsupervised, supervised, and oracle), and validates smooth-background dropout on real paired **Camo-M3FD** imagery under a same-scene target-erased proxy.
+   Diagnoses why standard RGB–T concatenation drops below RGB-only when target thermal contrast vanishes ($\delta = 0\,$K), verifies persistence under a perturbed realistic thermal simulator and a ResNet-50 backbone, evaluates zero-thermal probing, proves negative results for global scalar reliability gates (unsupervised, supervised, and oracle), and validates smooth-background dropout on real paired **Camo-M3FD** imagery under a same-scene target-erased proxy.
 
-2. **NCEDT 2027**  
+2. **NCEDT 2027 ([v1.0](https://github.com/atulsingh369/SpectralGate-Net/releases/tag/v1.0))**  
    *SpectralGate-Net: Wavelet-Domain Reliability Gating for RGB-Thermal Camouflaged Object Segmentation under Simulated Thermal Crossover*  
-   Wavelet-domain architecture (Haar DWT + B-HFCA) and dynamic reliability gating (`sgn.py`).
+   Wavelet-domain architecture (Haar DWT + B-HFCA) and dynamic reliability gating (`sgn.py`, `spectral-wavelet.ipynb`).
 
 ---
 
-## Data Requirements
+## Key Findings (v3.0)
+
+| Benchmark / Suite | Seeds | RGB Only | Concat (Early Fusion) | Crossover / Smooth Dropout | Scalar Gate (Unsup. / Oracle) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **COD10K ResNet-18, Idealised** ($\delta = 8\text{K} \to 0\text{K}$) | 3–5 | `46.7%` | `87.8% → 42.2%` (`-4.5`) | `47.0%` ($p{=}0.50$) | `42.3%` / `43.9%` |
+| **COD10K ResNet-18, Perturbed** ($\delta = 0\text{K}$ / Zero-Th.) | 3 | `46.6%` | `45.5%` / `43.3%` | `47.6%` / `46.5%` ($p{=}0.50$) | `45.8%` (sup.) / `46.3%` |
+| **COD10K ResNet-50, Idealised** ($\delta = 8\text{K} \to 0\text{K}$) | 3–4 | `56.5%` | `88.0% → 52.4%` (`-4.1`) | `55.0%` ($p{=}0.25$) | `—` / `53.1%` |
+| **Camo-M3FD Official Test** (Normal / Erased Xover) | 5 | `23.4% / 23.4%` | `34.1% / 1.2%` | `29.3% / 17.4%` (Smooth $0.50$) | `34.6% / 1.4%` (unsup.) |
+| **Camo-M3FD Val+Test** (Normal / Erased Xover) | 5 | `26.5% / 26.5%` | `34.9% / 1.5%` | `32.2% / 20.0%` (Smooth $0.50$) | `35.2% / 1.9%` (unsup.) |
+
+---
+
+## Installation & Data Requirements
+
+```bash
+pip install -r requirements.txt
+```
 
 This repository does not redistribute dataset images. Both datasets are expected locally (or via `COD10K_ROOT` / `CAMO_M3FD_ROOT` / `--root`):
 
@@ -62,7 +81,7 @@ python -u phase1.py --backbone resnet50 --configs rgb_only,concat,concat_drop_d0
 
 ### 2. Real RGB–Thermal Camo-M3FD (`camo_m3fd_eval.py`)
 
-Evaluates empirical contrast terciles (`Low-c`, `Mid-c`, `High-c`), smooth-background dropout (`concat_sm_p25`, `concat_sm_p50`), blank-thermal dropout (`concat_drop`), unsupervised scalar gating (`gate_raw`), and the same-scene target-erased proxy (`erased_xover` via TELEA inpainting + local sensor grain):
+Evaluates empirical contrast terciles (`Low-c`, `Mid-c`, `High-c`), smooth-background dropout (`concat_sm_p25`, `concat_sm_p50`), blank-thermal dropout (`concat_drop`), unsupervised scalar gating (`gate_raw`), and the same-scene target-erased proxy (`erased_xover` via `cv2.INPAINT_TELEA` + local sensor grain):
 
 ```bash
 python -u camo_m3fd_eval.py --root /path/to/Camo-M3FD --seeds 0,1,2,3,4
@@ -97,7 +116,7 @@ python sgn.py report
 
 * `phase1.py` — COD10K two-stream ResNet-18/50 training, idealised & perturbed simulators, zero-thermal probing, threshold rule, and Welch *t*-test reporting.
 * `camo_m3fd_eval.py` — Camo-M3FD training/evaluation with empirical contrast stratification, smooth-background dropout, and TELEA target-erased crossover proxy.
-* `sgn.py` — Core Planck radiance physics + v1.0 Haar-wavelet / D-DRG pipeline (`spectral-wavelet.ipynb` contains the original Kaggle notebook).
+* `sgn.py` — Core Planck radiance physics + v1.0 Haar-wavelet / D-DRG pipeline (`spectral-wavelet.ipynb` contains the Kaggle notebook, synced through Version 9).
 * `bioai_paper.tex` — Revised Springer LNCS manuscript (`BioAi-2026_Paper_014_Revised`).
 * `figures/` — Publication PDF figures (`fig_miou.pdf`, `fig_tradeoff.pdf`, `fig_alpha.pdf`, `fig_camo_m3fd.pdf`).
 * `results/` — Raw JSONL experiment logs:
@@ -107,6 +126,16 @@ python sgn.py report
   * `phase1_camo_erased/results.jsonl` (30 runs — Table 4, Fig. 4)
   * `phase1_camo_m3fd/results.jsonl` (30 runs — earlier cross-frame thermal shuffle baseline)
   * Legacy `sgn.py` v1.0 logs and LaTeX tables (`results_*.json`, `table_*.tex`, `gpu*.log`).
+
+---
+
+## Releases & Changelog
+
+| Release | Title | Highlights | Changelog |
+| :--- | :--- | :--- | :--- |
+| **[v3.0](https://github.com/atulsingh369/SpectralGate-Net/releases/tag/v3.0)** | **Bio-AI (Revised) - 2026** | 5-seed COD10K (`b7f7480`), perturbed simulator, ResNet-50, zero-thermal probing, Camo-M3FD target-erased proxy & smooth-background dropout (`camo_m3fd_eval.py`), Kaggle Notebook Versions 5–9 (`3c145a8..c61e110`), updated figures/logs/TeX. | [v2.0...v3.0](https://github.com/atulsingh369/SpectralGate-Net/compare/v2.0...v3.0) |
+| **[v2.0](https://github.com/atulsingh369/SpectralGate-Net/releases/tag/v2.0)** | Bio-AI Conclave - 2026 | Initial 3-seed ResNet-18 COD10K phase 1 study (`0861ebd`, `425b037`, `cb9a123`). | [v1.0...v2.0](https://github.com/atulsingh369/SpectralGate-Net/compare/v1.0...v2.0) |
+| **[v1.0](https://github.com/atulsingh369/SpectralGate-Net/releases/tag/v1.0)** | NICEDT-2027 Submission Archive | Original wavelet-domain SpectralGate-Net (`sgn.py`) and Kaggle Notebook Versions 1–4 (`f3a1b98`). | [commits/v1.0](https://github.com/atulsingh369/SpectralGate-Net/commits/v1.0) |
 
 ---
 
